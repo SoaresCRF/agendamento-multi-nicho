@@ -160,6 +160,8 @@ describe('public booking-page endpoints', () => {
   })
 
   it('excludes a day from available-days once its only slot is booked', async () => {
+    // Pinned before December so the asserted Mondays are never in the past.
+    vi.setSystemTime(new Date('2026-12-01T08:00:00.000Z'))
     const { user } = await createTestUser({ email: 'avail2@example.com', slug: 'avail2-slug' })
     await prisma.availability.create({ data: { userId: user.id, dayOfWeek: 1, startTime: '09:00', endTime: '10:00' } })
     const serviceType = await prisma.serviceType.create({

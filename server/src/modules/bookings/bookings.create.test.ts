@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { prisma } from '../../lib/prisma'
 import { createPublicBooking } from './bookings.service'
 import { cleanDatabase, createTestUser } from '../../../test/helpers'
@@ -22,9 +22,17 @@ function fakeMailer(): { mailer: Mailer; sent: SendMailInput[] } {
 // window so the new server-side availability check (createPublicBooking now re-derives
 // available slots instead of trusting the client) doesn't reject these as out-of-window.
 const THURSDAY = 4
+// Pinned before the slot so it never becomes a past date for the availability engine.
+const NOW = new Date('2026-09-10T08:00:00.000Z')
 
 describe('createPublicBooking', () => {
-  beforeEach(cleanDatabase)
+  beforeEach(async () => {
+    vi.setSystemTime(NOW)
+    await cleanDatabase()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   it('creates a booking, validates the custom form, and emails both parties', async () => {
     const { user } = await createTestUser({ email: 'prof@example.com', slug: 'prof' })
