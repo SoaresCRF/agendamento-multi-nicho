@@ -27,11 +27,15 @@ const PHOTO_MAX_UPLOAD_BYTES = PHOTO_MAX_UPLOAD_MB * 1024 * 1024
 
 // Mirrors server/src/modules/users/users.schemas.ts exactly.
 const profileFormSchema = z.object({
-  profilePhotoUrl: z.union([
-    z.literal(''),
-    z.string().url('URL inválida').startsWith('https://', 'A URL da foto deve começar com https://'),
-    z.string().startsWith('data:image/', 'Formato de imagem não suportado'),
-  ]),
+  profilePhotoUrl: z.union(
+    [
+      z.string().url('URL inválida').startsWith('https://', 'A URL da foto deve começar com https://'),
+      z.literal(''),
+      z.string().startsWith('data:image/', 'Formato de imagem não suportado'),
+    ],
+    // zod 4 reports only "Invalid input" for a failed union; show the URL option's message instead.
+    { error: (issue) => (issue.code === 'invalid_union' ? issue.errors[0]?.[0]?.message : undefined) },
+  ),
   bio: z.string().max(BIO_MAX_LENGTH, `Biografia deve ter no máximo ${BIO_MAX_LENGTH} caracteres`),
 })
 

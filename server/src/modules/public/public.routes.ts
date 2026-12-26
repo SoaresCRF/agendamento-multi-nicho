@@ -83,7 +83,7 @@ const createBookingSchema = z.object({
   startsAt: z.string().datetime(),
   clientName: z.string().min(1),
   clientEmail: z.string().email(),
-  formResponses: z.record(z.unknown()).optional(),
+  formResponses: z.record(z.string(), z.unknown()).optional(),
 })
 
 publicRouter.post('/:slug/bookings', strictLimiter, async (req, res, next) => {

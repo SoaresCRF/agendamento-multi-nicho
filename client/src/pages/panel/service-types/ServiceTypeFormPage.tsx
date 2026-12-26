@@ -25,7 +25,7 @@ const customFieldFormSchema = z.object({
 
 const serviceTypeFormSchema = z.object({
   name: z.string().min(1, 'Nome é obrigatório'),
-  durationMinutes: z.coerce.number().int().positive('Duração deve ser maior que zero'),
+  durationMinutes: z.coerce.number<number>().int().positive('Duração deve ser maior que zero'),
   description: z.string().optional(),
   requiresCustomForm: z.boolean(),
   customFields: z.array(customFieldFormSchema),

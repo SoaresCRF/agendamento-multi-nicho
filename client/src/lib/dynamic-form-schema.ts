@@ -13,14 +13,14 @@ export function buildCustomFieldsSchema(fields: ServiceTypeCustomField[]) {
         fieldSchema = z.string()
         break
       case 'NUMBER':
-        fieldSchema = z.coerce.number({ invalid_type_error: `O campo "${field.label}" deve ser numérico` })
+        fieldSchema = z.coerce.number({ error: `O campo "${field.label}" deve ser numérico` })
         break
       case 'SELECT': {
         const options = field.options ?? []
         fieldSchema =
           options.length > 0
             ? z.enum(options as [string, ...string[]], {
-                errorMap: () => ({ message: `O campo "${field.label}" tem um valor inválido` }),
+                error: `O campo "${field.label}" tem um valor inválido`,
               })
             : z.string().refine(() => false, { message: `O campo "${field.label}" não tem opções configuradas` })
         break
@@ -43,5 +43,5 @@ export function buildBookingFormSchema(fields: ServiceTypeCustomField[]) {
       clientName: z.string().min(1, 'Nome é obrigatório'),
       clientEmail: z.string().email('E-mail inválido'),
     })
-    .merge(buildCustomFieldsSchema(fields))
+    .extend(buildCustomFieldsSchema(fields).shape)
 }
