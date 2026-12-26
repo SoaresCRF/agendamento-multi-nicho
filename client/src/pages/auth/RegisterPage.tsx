@@ -32,7 +32,7 @@ const registerSchema = z.object({
     .string()
     .min(3, 'O slug precisa ter ao menos 3 caracteres')
     .regex(/^[a-z0-9-]+$/, 'Use apenas letras minúsculas, números e hífen'),
-  timezone: z.enum(BRAZIL_TIMEZONE_VALUES, { errorMap: () => ({ message: 'Selecione um fuso horário' }) }),
+  timezone: z.enum(BRAZIL_TIMEZONE_VALUES, { error: 'Selecione um fuso horário' }),
   niche: z.string().optional(),
 })
 
